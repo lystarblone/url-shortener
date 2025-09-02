@@ -149,6 +149,15 @@ def redirect_to_url(short_key: str, db: Session = Depends(get_db)):
     logger.info(f"Redirect: {short_key} -> {db_url.original_url} (clicks: {db_url.clicks})")
     return RedirectResponse(db_url.original_url, status_code=302)
 
+from fastapi.responses import JSONResponse
+
+@app.get("/api/stats/{short_key}")
+def get_stats(short_key: str, db: Session = Depends(get_db)):
+    db_url = db.query(URL).filter(URL.short_key == short_key).first()
+    if not db_url:
+        raise HTTPException(status_code=404, detail="Ссылка не найдена")
+    return JSONResponse({"clicks": db_url.clicks})
+
 if __name__ == "__main__":
     import uvicorn
     logger.info("Server started")

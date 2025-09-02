@@ -18,10 +18,30 @@
     {% endif %}
 
     {% if short_url %}
-        <p class="success">Короткая ссылка: 
-            <a href="{{ short_url }}" target="_blank">{{ short_url }}</a>
+        <p class="success">
+            Короткая ссылка:<br><br>
+            <a href="{{ short_url }}" target="_blank" id="short_url">{{ short_url }}</a>
         </p>
-        <p class="stats">Переходов: {{ clicks }}</p>
+        <p class="stats">Переходов: <span id="clicks">{{ clicks }}</span></p>
+
+        <script>
+            const shortUrl = document.getElementById("short_url").href;
+            const shortKey = shortUrl.split("/").pop();
+
+            async function updateClicks() {
+                try {
+                    const response = await fetch(`/api/stats/${shortKey}`);
+                    const data = await response.json();
+                    document.getElementById("clicks").textContent = data.clicks;
+                } catch (err) {
+                    console.error("Не удалось получить статистику:", err);
+                }
+            }
+
+            setInterval(updateClicks, 1000);
+
+            updateClicks();
+        </script>
     {% endif %}
 
     <form method="post" action="/shorten">
